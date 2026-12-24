@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>提示词优化</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="dropOverlay">松手把文件/文件夹添加到当前上下文项目</div>
+<header id="titlebar">
+  <span class="logo">✦</span><span class="title">提示词优化</span>
+  <span id="modeBadge" class="badge">演示模式</span>
+  <span class="spacer"></span>
+  <button id="feedbackBtn" class="ghost">反馈</button>
+  <button id="settingsBtn" class="ghost">设置</button>
+  <button id="hideBtn" class="ghost">—</button>
+</header>
+
+<main id="mainView">
+  <textarea id="input" placeholder="在任意软件选中文字按 Ctrl+Shift+P 唤出，或直接粘贴要优化的提示词…"></textarea>
+  <div class="row actions">
+    <button data-action="optimize" class="primary">优化</button>
+    <button data-action="checkup">体检</button>
+    <button data-action="dual">双版本</button>
+    <button data-action="split">拆任务</button>
+    <button data-action="english">转英文</button>
+  </div>
+  <div class="row strength">
+    <label>优化强度</label>
+    <input type="range" id="strength" min="0" max="100" step="1" value="50">
+    <input type="number" id="strengthNum" min="0" max="100" value="50">
+  </div>
+  <div id="strengthHint" class="hint"></div>
+  <div class="row">
+    <label>提问程度</label>
+    <select id="level"><option value="concise">简洁</option><option value="standard">标准</option><option value="full" selected>全面</option></select>
+    <label>字数</label>
+    <select id="wordLimit"><option value="">不限</option><option>200</option><option>500</option><option>1000</option></select>
+  </div>
+
+  <section id="contextPanel">
+    <button id="contextToggle" class="panelHead">上下文 <span id="contextSummary"></span></button>
+    <div id="contextBody" hidden>
+      <div class="row">
+        <select id="projectSelect"></select>
+        <button id="newProject">新建</button>
+        <button id="renameProject">重命名</button>
+        <button id="deleteProject">删除项目</button>
+      </div>
+      <div id="contextList"></div>
+      <textarea id="pasteContext" placeholder="粘贴一段或多段文本（单独一行 --- 分隔多段），或把文件/文件夹拖到窗口任意位置，也可复制文件后 Ctrl+V"></textarea>
+      <div class="row">
+        <button id="addPaste">添加文本</button>
+        <button id="addFiles">上传文件</button>
+        <button id="addFolder">选文件夹</button>
+        <input type="file" id="fileInput" multiple hidden>
+        <input type="file" id="folderInput" webkitdirectory hidden>
+      </div>
+      <div class="row">
+        <input id="urlInput" placeholder="输入公开网页 URL 读取正文">
+        <button id="addUrl">读取</button>
+      </div>
+      <div class="hint">上下文按项目保存在本机；点优化时启用项会随请求发给你配置的模型接口。</div>
+    </div>
+  </section>
+  <div id="status" class="status"></div>
+</main>
+
+<main id="questionView" hidden>
+  <div id="qProgress" class="hint"></div>
+  <h2 id="qTitle"></h2>
+  <div id="qOptions"></div>
+  <input id="qCustom" placeholder="自己写答案（可与点选同时填）">
+  <div class="row">
+    <button id="qPrev">上一题</button>
+    <span class="spacer"></span>
+    <button id="qSkip">够了，直接优化</button>
+    <button id="qNext" class="primary">下一题</button>
+  </div>
+</main>
+
+<main id="resultView" hidden>
+  <h2 id="resultTitle">优化结果</h2>
+  <textarea id="resultText"></textarea>
+  <div id="resultExplain" class="explain"></div>
+  <div class="row">
+    <button id="replaceBtn" class="primary">替换原文</button>
+    <button id="copyBtn">复制</button>
+    <span class="spacer"></span>
+    <button id="backBtn">返回修改</button>
+  </div>
+  <div id="resultStatus" class="status"></div>
+</main>
+
+<div id="settingsModal" hidden>
+  <div class="modalCard">
+    <h2>设置</h2>
+    <label>模型服务商</label><select id="providerSelect"></select>
+    <label>Base URL（OpenAI 兼容）</label><input id="baseUrl" placeholder="https://api.deepseek.com/v1">
+    <label>模型</label><input id="model" placeholder="deepseek-chat">
+    <label>API Key <span id="keyState" class="hint"></span></label>
+    <input id="apiKey" type="password" placeholder="只存本机，不上传我们的服务器">
+    <div id="keyNote" class="hint"></div>
+    <label>全局快捷键</label><input id="shortcut" placeholder="CommandOrControl+Shift+P">
+    <div class="hint">没填 Key 时自动用本地规则演示模式（能试流程，质量不代表真引擎）。</div>
+    <div class="row">
+      <button id="clearKey">清除 Key</button><span class="spacer"></span>
+      <button id="settingsCancel">取消</button>
+      <button id="settingsSave" class="primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="feedbackModal" hidden>
+  <div class="modalCard">
+    <h2>试用反馈</h2>
+    <p class="hint">选一类，打开 GitHub Issues 并预填版本与系统信息。不会带上你的提示词、上下文或 Key；填写时也请勿粘贴私人上下文和 Key。</p>
+    <div id="feedbackCats"></div>
+    <div class="row"><span class="spacer"></span><button id="feedbackCancel">取消</button></div>
+  </div>
+</div>
+
+<script src="../lib/core.js"></script>
+<script src="parse.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
