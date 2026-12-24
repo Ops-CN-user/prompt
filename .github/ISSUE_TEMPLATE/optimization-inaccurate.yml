@@ -1,0 +1,29 @@
+name: 优化不准
+description: 优化结果偏离原意、丢重点或太AI化
+title: "[优化不准] "
+labels: ["optimization-inaccurate"]
+body:
+  - type: textarea
+    id: original
+    attributes:
+      label: 原提示词
+      description: 请勿粘贴私人上下文和 API Key
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 优化结果 / 实际表现
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: 哪里不对 / 期望是什么
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本与系统
+      placeholder: "0.1.0 / Windows 11"
